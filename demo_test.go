@@ -276,6 +276,18 @@ var _ = Describe("Demo", func() {
 		Expect(err).To(MatchError(ContainSubstring(`step command "false" failed`)))
 	})
 
+	It("should return errors with an exit code instead of exiting", func() {
+		sut := newTestDemo()
+		sut.Setup(func(context.Context, *cli.Command) error {
+			return cli.Exit("setup failed", 3)
+		})
+
+		run, _ := newTestRun("Run 1")
+		sut.Add(run, "run1", "first run")
+
+		Expect(runDemo(sut, run1Flag)).To(MatchError(ContainSubstring("setup failed")))
+	})
+
 	It("should run with light theme", func() {
 		expectTitleColor(blueTitle, "--theme=light")
 	})
