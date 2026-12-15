@@ -266,6 +266,9 @@ func New(options ...Option) *Demo {
 	demo.OnUsageError = func(_ context.Context, _ *cli.Command, err error, _ bool) error {
 		return fmt.Errorf("%w (see --help)", err)
 	}
+	// Return all errors to the caller. The default handler exits the process if
+	// the error wraps an exit code, like the one of a failed step command does.
+	demo.ExitErrHandler = func(context.Context, *cli.Command, error) {}
 
 	demo.Action = func(ctx context.Context, cmd *cli.Command) error {
 		runFns := collectRunFunctions(cmd, demo, demo.runs)
